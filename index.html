@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DanistorLabs | Anatomía dental 3D</title>
+<style>
+:root{
+  --ink:#20313a;--muted:#667b83;--paper:#f5f8f7;--panel:#ffffff;
+  --line:#dce7e4;--teal:#168f91;--teal2:#39b9b0;--mint:#e5f5f1;
+  --coral:#e58b78;--gold:#d7ae65;--shadow:0 14px 40px rgba(33,65,69,.09);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.09em;font-size:15px}
+.brand img{width:48px;height:45px;object-fit:contain;background:#f7f9fb;border:1px solid #e7ecee;border-radius:12px;padding:3px}
+.brand small{display:block;color:#829197;font-size:9px;letter-spacing:.17em;margin-top:3px;font-weight:700}
+.header-note{font-size:12px;color:var(--muted)}
+main{max-width:1480px;margin:24px auto;padding:0 20px}
+.layout{display:grid;grid-template-columns:290px minmax(420px,1fr) 280px;gap:16px;align-items:stretch}
+.panel,.viewer{background:var(--panel);border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);overflow:hidden}
+.panel-head{padding:20px 20px 16px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:10px;font-weight:850;letter-spacing:.16em;color:var(--teal);text-transform:uppercase}
+h1{font-size:23px;line-height:1.15;margin:8px 0 7px}
+h2{font-size:16px;margin:0 0 9px}
+p{font-size:13px;line-height:1.6;color:#52666e;margin:0}
+.info-body{padding:18px 20px}
+.pill{display:inline-flex;background:var(--mint);color:#147e7d;border-radius:999px;padding:6px 10px;font-size:10px;font-weight:800;letter-spacing:.06em;margin-bottom:13px}
+.info-card{background:#f8fbfa;border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:12px}
+.info-card b{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#c27c59;margin-bottom:7px}
+.info-card p{font-size:12px}
+.tip{background:#eef8f6;border:1px solid #cde9e3;border-radius:12px;padding:12px;margin-top:14px;font-size:11px;line-height:1.5;color:#47706e}
+.viewer{position:relative;min-height:650px;background:radial-gradient(ellipse at 50% 42%,#f9ffff 0%,#edf5f4 55%,#e6efee 100%)}
+.viewer-top{position:absolute;z-index:2;top:17px;left:19px;right:19px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.viewer-top strong{font-size:12px;letter-spacing:.09em}
+.status{font-size:10px;color:#247e73;background:#e4f5ee;border:1px solid #c5e7d9;border-radius:999px;padding:7px 10px;font-weight:800}
+#scene{width:100%;height:650px;display:block;touch-action:none}
+.hint{position:absolute;bottom:15px;left:16px;background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:9px;padding:8px 11px;color:#687c82;font-size:10px;backdrop-filter:blur(8px)}
+.controls{padding:18px}
+button{border:0;border-radius:11px;padding:12px 13px;font-weight:800;font-size:12px;cursor:pointer;transition:.18s}
+button:hover{transform:translateY(-1px);filter:brightness(1.02)}
+.primary{background:var(--teal);color:#fff;width:100%}
+.secondary{background:#edf4f3;color:#31535a;border:1px solid #d9e7e4;width:100%;margin-top:8px}
+.range-wrap{margin-top:20px}
+.range-label{display:flex;justify-content:space-between;font-size:11px;color:#60757b;margin-bottom:10px}
+.range-label b{color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.ends{display:flex;justify-content:space-between;font-size:9px;color:#87979b;margin-top:5px}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.legend{display:grid;gap:9px;font-size:11px;color:#5e7379}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.component-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.tooth-chip{border:1px solid var(--line);background:#fbfdfc;border-radius:9px;padding:8px 7px;text-align:left;font-size:10px;color:#51656b}
+.tooth-chip.active{border-color:var(--teal);background:#e9f7f4;color:#126e6d}
+.footer{text-align:center;color:#91a0a3;font-size:10px;margin:18px 0 24px}
+@media(max-width:1050px){.layout{grid-template-columns:260px 1fr}.right{grid-column:1/-1}.right .component-list{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:720px){header{padding:0 14px}.header-note{display:none}main{padding:0 10px;margin:12px auto}.layout{grid-template-columns:1fr}.viewer{grid-row:1;min-height:430px}#scene{height:430px}.left{grid-row:2}.right{grid-row:3}.right .component-list{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="danistorlabs_logo.webp" alt="Logo DanistorLabs">
+    <div>DANISTORLABS<small>ANATOMÍA DENTAL · MODELO INTERACTIVO 3D</small></div>
+  </div>
+  <div class="header-note">Explora · identifica · aprende</div>
+</header>
+<main>
+<div class="layout">
+  <section class="panel left">
+    <div class="panel-head">
+      <div class="eyebrow">Guía anatómica</div>
+      <h1>Explora la anatomía de tu boca</h1>
+      <p>Explora la cavidad oral, abre y cierra la mandíbula y selecciona cada diente para conocer su función.</p>
+    </div>
+    <div class="info-body">
+      <div class="pill" id="toothCode">VISTA GENERAL</div>
+      <h2 id="infoTitle">Dentición permanente</h2>
+      <p id="infoText">La dentición permanente normalmente tiene 32 dientes: 16 en la arcada superior y 16 en la inferior, incluidas las cuatro muelas del juicio. Cada grupo tiene una forma y una función distintas.</p>
+      <div class="info-card"><b>¿Qué hace?</b><p id="functionText">Los dientes cortan, desgarran y trituran los alimentos. También participan en el habla y ayudan a mantener la estructura de la cara.</p></div>
+      <div class="info-card"><b>Dato anatómico</b><p id="detailText">La numeración FDI identifica cada diente con dos dígitos: el primero indica el cuadrante y el segundo la posición desde la línea media.</p></div>
+      <div class="tip">💡 Consejo: arrastra para girar el modelo, usa la rueda para acercar o alejar y haz clic directamente sobre un diente.</div>
+    </div>
+  </section>
+
+  <section class="viewer">
+    <div class="viewer-top"><strong>MODELO 3D INTERACTIVO</strong><span class="status" id="modelStatus">● MODELO ACTIVO</span></div>
+    <canvas id="scene"></canvas>
+    <div class="hint">Arrastra para girar · Rueda para zoom · Haz clic en un diente</div>
+  </section>
+
+  <section class="panel right">
+    <div class="panel-head"><div class="eyebrow">Control de exploración</div><h2>Movimiento mandibular</h2><p>Abre o cierra la mandíbula inferior desde su articulación, como al hablar o masticar.</p></div>
+    <div class="controls">
+      <button class="primary" id="assemble">CERRAR LA BOCA</button>
+      <button class="secondary" id="explode">ABRIR LA BOCA</button>
+      <div class="range-wrap">
+        <div class="range-label"><span>Apertura de la mandíbula</span><b id="rangeValue">0%</b></div>
+        <input id="separation" type="range" min="0" max="100" value="0">
+        <div class="ends"><span>BOCA CERRADA</span><span>BOCA ABIERTA</span></div>
+      </div>
+      <hr>
+      <h2>Tipos de dientes</h2>
+      <div class="legend">
+        <span><i class="dot" style="background:#e5bd79"></i>Incisivos · cortar</span>
+        <span><i class="dot" style="background:#d99a76"></i>Caninos · desgarrar</span>
+        <span><i class="dot" style="background:#80b9a8"></i>Premolares · triturar</span>
+        <span><i class="dot" style="background:#789cba"></i>Molares · moler</span>
+      </div>
+      <hr>
+      <h2>Explora por grupo</h2>
+      <div class="component-list">
+        <button class="tooth-chip" data-group="incisivo">Incisivos</button>
+        <button class="tooth-chip" data-group="canino">Caninos</button>
+        <button class="tooth-chip" data-group="premolar">Premolares</button>
+        <button class="tooth-chip" data-group="molar">Molares</button>
+      </div>
+      <div class="info-card" style="margin-top:15px"><b>Nota educativa</b><p>Modelo didáctico simplificado de la dentición permanente. La anatomía real presenta variaciones individuales.</p></div>
+    </div>
+  </section>
+</div>
+<div class="footer">DANISTORLABS · RECURSO EDUCATIVO INTERACTIVO · MODELO ANATÓMICO ESQUEMÁTICO</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>
+(()=>{
+if(!window.THREE){document.getElementById('modelStatus').textContent='No se pudo cargar Three.js';return;}
+const canvas=document.getElementById('scene');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xeaf2f1);
+const camera=new THREE.PerspectiveCamera(34,1,.1,100);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+scene.add(new THREE.HemisphereLight(0xfff7f3,0x8b777c,2.0));
+const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(-4,8,7);key.castShadow=true;scene.add(key);
+const fill=new THREE.DirectionalLight(0xffc4c9,1.15);fill.position.set(5,4,-5);scene.add(fill);
+const front=new THREE.DirectionalLight(0xffffff,1.0);front.position.set(0,2,9);scene.add(front);
+
+const floor=new THREE.Mesh(new THREE.CircleGeometry(5.2,80),new THREE.MeshStandardMaterial({color:0xf8fbfa,roughness:.96}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-1.85;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(10,20,0xd0dedb,0xe4ecea);grid.position.y=-1.83;scene.add(grid);
+
+const root=new THREE.Group();scene.add(root);
+const upper=new THREE.Group(),lowerPivot=new THREE.Group(),lower=new THREE.Group();
+root.add(upper,lowerPivot);lowerPivot.add(lower);
+lowerPivot.position.set(0,0,-1.05);lower.position.set(0,0,1.05);
+
+const mat={
+ gum:new THREE.MeshStandardMaterial({color:0xd77f8b,roughness:.72}),
+ gumTop:new THREE.MeshStandardMaterial({color:0xe89aa1,roughness:.64}),
+ enamel:new THREE.MeshStandardMaterial({color:0xfff5e4,roughness:.22}),
+ cusp:new THREE.MeshStandardMaterial({color:0xf5ead4,roughness:.28}),
+ palate:new THREE.MeshStandardMaterial({color:0xc96f7a,roughness:.83}),
+ palateRidge:new THREE.MeshStandardMaterial({color:0xe69a9d,roughness:.72}),
+ tongue:new THREE.MeshStandardMaterial({color:0xd97983,roughness:.7}),
+ tongueLine:new THREE.MeshStandardMaterial({color:0xb95e6b,roughness:.8}),
+ cavity:new THREE.MeshStandardMaterial({color:0x713e4b,roughness:.95}),
+ selected:new THREE.MeshStandardMaterial({color:0x47c8b8,emissive:0x145e58,emissiveIntensity:.8,roughness:.25})
+};
+const toothItems=[];
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+let selected=null;
+
+function archPoint(t,scale=1){
+ return new THREE.Vector3(1.43*Math.sin(t)*scale,0,.06+1.27*Math.cos(t)*scale);
+}
+function tubeArch(parent,material,radius,scale,y){
+ const pts=[];
+ for(let i=0;i<=90;i++){
+  const t=-1.47+2.94*i/90,p=archPoint(t,scale);pts.push(new THREE.Vector3(p.x,y,p.z));
+ }
+ const mesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),120,radius,20,false),material);
+ mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
+function makeGum(parent,y){
+ // Gum is a broad horseshoe, not a closed floating ring.
+ tubeArch(parent,mat.gum,.205,1,y);
+ tubeArch(parent,mat.gumTop,.115,.91,y+.015);
+ tubeArch(parent,mat.gum,.075,1.08,y-.045);
+}
+makeGum(upper,.50);
+makeGum(lower,-.50);
+
+// Upper palate: a broad, shallow anatomical surface inside the upper dental arch.
+const palate=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),mat.palate);
+palate.scale.set(.91,.115,.86);palate.position.set(0,.475,-.04);
+palate.castShadow=true;palate.receiveShadow=true;upper.add(palate);
+// Palatal rugae and the midline raphe.
+for(let i=0;i<5;i++){
+ const z=.62-i*.17,pts=[];
+ for(let j=0;j<=24;j++){
+  const x=-.52+1.04*j/24;
+  pts.push(new THREE.Vector3(x,.584,z-.09*Math.cos(x/.52*Math.PI/2)));
+ }
+ upper.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.012,7,false),mat.palateRidge));
+}
+const raphe=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+ new THREE.Vector3(0,.59,.82),new THREE.Vector3(0,.60,.48),new THREE.Vector3(0,.59,.1),new THREE.Vector3(0,.58,-.28)
+]),36,.012,7,false),mat.palateRidge);upper.add(raphe);
+
+// Lower oral floor and tongue; all move together with the mandible.
+const tongue=new THREE.Mesh(new THREE.SphereGeometry(1,48,32),mat.tongue);
+tongue.scale.set(.69,.16,.82);tongue.position.set(0,-.245,.03);tongue.castShadow=true;lower.add(tongue);
+const tongueGroove=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+ new THREE.Vector3(0,-.08,-.52),new THREE.Vector3(0,-.075,-.18),new THREE.Vector3(0,-.09,.2),new THREE.Vector3(0,-.12,.58)
+]),32,.012,8,false),mat.tongueLine);lower.add(tongueGroove);
+
+// A dark, recessed oral cavity makes the gap between both arches read as a mouth.
+const oralShadow=new THREE.Mesh(new THREE.SphereGeometry(1,40,24),mat.cavity);
+oralShadow.scale.set(.83,.055,.70);oralShadow.position.set(0,.08,-.03);root.add(oralShadow);
+
+// Jawbone/gum contour under each arch.
+function addJawRidge(parent,y){
+ const pts=[];
+ for(let i=0;i<=80;i++){const p=archPoint(-1.47+2.94*i/80,.91);pts.push(new THREE.Vector3(p.x,y,p.z));}
+ const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),100,.105,14,false),
+  new THREE.MeshStandardMaterial({color:0xe7c5a7,roughness:.9}));
+ m.castShadow=true;parent.add(m);
+}
+addJawRidge(upper,.19);addJawRidge(lower,-.20);
+
+// Smooth tooth crowns built as rounded lathed profiles. No pointed cone roots.
+function crownGeometry(kind){
+ let profile;
+ if(kind==='incisivo') profile=[[.045,0],[.075,.035],[.095,.10],[.10,.19],[.085,.255],[.055,.285],[0,.29]];
+ else if(kind==='canino') profile=[[.045,0],[.07,.04],[.09,.12],[.085,.21],[.065,.265],[.025,.29],[0,.292]];
+ else if(kind==='premolar') profile=[[.05,0],[.085,.035],[.115,.10],[.12,.18],[.10,.245],[.065,.275],[0,.28]];
+ else profile=[[.06,0],[.105,.04],[.14,.11],[.145,.19],[.12,.25],[.07,.28],[0,.285]];
+ return new THREE.LatheGeometry(profile.map(v=>new THREE.Vector2(v[0],v[1])),32);
+}
+function typeForPosition(pos){
+ if(pos<=2)return 'incisivo';
+ if(pos===3)return 'canino';
+ if(pos<=5)return 'premolar';
+ return 'molar';
+}
+function toothName(type,pos){
+ if(type==='incisivo')return pos===1?'Incisivo central':'Incisivo lateral';
+ if(type==='canino')return 'Canino';
+ if(type==='premolar')return pos===4?'Primer premolar':'Segundo premolar';
+ return pos===6?'Primer molar':pos===7?'Segundo molar':'Tercer molar (muela del juicio)';
+}
+const upperCodes=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
+const lowerCodes=[48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38];
+function addTooth(parent,side,code,pos,index){
+ const t=-1.34+2.68*index/15,p=archPoint(t,1.0),type=typeForPosition(pos);
+ const group=new THREE.Group();
+ group.position.set(p.x,side==='upper'?.47:-.47,p.z);
+ group.rotation.y=-t*.34;
+ const crown=new THREE.Mesh(crownGeometry(type),mat.enamel);
+ // The upper teeth point down into the mouth; the lower teeth point up.
+ if(side==='upper'){
+  crown.rotation.x=Math.PI;
+  crown.position.y=-.035;
+ }else{
+  crown.position.y=.035;
+ }
+ if(type==='incisivo')crown.scale.set(1.42,1,0.68);
+ if(type==='canino')crown.scale.set(1.05,1,.90);
+ if(type==='premolar')crown.scale.set(1.13,1,.90);
+ if(type==='molar')crown.scale.set(1.18,1,1.02);
+ crown.castShadow=true;crown.receiveShadow=true;group.add(crown);
+
+ // Small, rounded occlusal cusps on premolars and molars.
+ if(type==='premolar'||type==='molar'){
+  const count=type==='molar'?4:2;
+  const spots=count===4?[[-.065,-.055],[.065,-.055],[-.065,.055],[.065,.055]]:[[-.045,0],[.045,0]];
+  for(const [x,z] of spots){
+   const cusp=new THREE.Mesh(new THREE.SphereGeometry(type==='molar'?.047:.038,16,12),mat.cusp);
+   cusp.scale.set(1,.65,1);
+   cusp.position.set(x,side==='upper'?.105:-.105,z);
+   group.add(cusp);
+  }
+ }
+ parent.add(group);
+ const item={group,crown,side,code,type,pos,name:toothName(type,pos)};
+ crown.userData.tooth=item;toothItems.push(item);
+}
+for(let i=0;i<16;i++){
+ const pos=i<8?8-i:i-7;
+ addTooth(upper,'upper',upperCodes[i],pos,i);
+ addTooth(lower,'lower',lowerCodes[i],pos,i);
+}
+
+// Small rounded joint heads at the back of the mandible.
+for(const x of [-1.22,1.22]){
+ const joint=new THREE.Mesh(new THREE.SphereGeometry(.16,24,18),mat.gum);
+ joint.position.set(x,-.42,-1.0);lower.add(joint);
+}
+
+function updateJaw(v){
+ const angle=v*.68;
+ lowerPivot.rotation.x=angle;
+ // Slight forward translation accompanies the hinge rotation, approximating jaw opening.
+ lowerPivot.position.z=-1.05+v*.08;
+ document.getElementById('rangeValue').textContent=Math.round(v*100)+'%';
+}
+function selectTooth(item){
+ if(selected)selected.crown.material=mat.enamel;
+ selected=item||null;
+ if(!item){
+  document.getElementById('toothCode').textContent='VISTA GENERAL';
+  document.getElementById('infoTitle').textContent='Cavidad oral y dentición permanente';
+  document.getElementById('infoText').textContent='La dentición permanente suele tener 32 dientes: 16 superiores y 16 inferiores. En el modelo puedes explorar incisivos, caninos, premolares y molares.';
+  document.getElementById('functionText').textContent='Los incisivos cortan, los caninos desgarran, los premolares aplastan y los molares trituran los alimentos. La lengua ayuda a moverlos durante la masticación.';
+  document.getElementById('detailText').textContent='La numeración FDI utiliza dos dígitos: el primero identifica el cuadrante y el segundo la posición del diente desde la línea media.';
+  return;
+ }
+ item.crown.material=mat.selected;
+ const sideName=item.side==='upper'?'Arcada superior':'Arcada inferior';
+ const quadrant=Math.floor(item.code/10);
+ const quadrantName={1:'superior derecho',2:'superior izquierdo',3:'inferior izquierdo',4:'inferior derecho'}[quadrant]||'';
+ const functions={
+  incisivo:'Corta los alimentos con su borde incisal. También participa en la pronunciación y en la estética de la sonrisa.',
+  canino:'Desgarra los alimentos. Su raíz larga y su posición ayudan a guiar algunos movimientos de la mandíbula.',
+  premolar:'Aplasta y comienza a triturar los alimentos durante la masticación.',
+  molar:'Tritura y muele los alimentos. Su corona amplia y sus cúspides soportan gran parte de las fuerzas masticatorias.'
+ };
+ document.getElementById('toothCode').textContent='DIENTE '+item.code+' · '+sideName.toUpperCase();
+ document.getElementById('infoTitle').textContent=item.name;
+ document.getElementById('infoText').textContent=`Diente permanente ubicado en el cuadrante ${quadrantName}.`;
+ document.getElementById('functionText').textContent=functions[item.type];
+ document.getElementById('detailText').textContent=`Numeración FDI: ${item.code}. El primer dígito (${quadrant}) identifica el cuadrante y el segundo indica su posición desde la línea media.`;
+}
+
+document.getElementById('separation').min=0;
+document.getElementById('separation').max=100;
+document.getElementById('separation').value=35;
+document.getElementById('separation').addEventListener('input',e=>updateJaw(Number(e.target.value)/100));
+document.getElementById('assemble').addEventListener('click',()=>{document.getElementById('separation').value=0;updateJaw(0);});
+document.getElementById('explode').addEventListener('click',()=>{document.getElementById('separation').value=100;updateJaw(1);});
+document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{
+ const type=b.dataset.group,found=toothItems.find(t=>t.type===type);
+ if(found){selectTooth(found);cameraTargetTo(found.group.position);}
+ document.querySelectorAll('[data-group]').forEach(x=>x.classList.toggle('active',x===b));
+}));
+
+// Camera starts at a human-friendly frontal/top angle, so both rows of teeth are visible.
+let dragging=false,moved=false,lastX=0,lastY=0,theta=0,phi=1.20,radius=8.3;
+const target=new THREE.Vector3(0,-.03,.12);
+function cameraTargetTo(pos){target.lerp(new THREE.Vector3(pos.x*.22,0,pos.z*.18),.35);updateCamera();}
+function updateCamera(){
+ phi=Math.max(.45,Math.min(1.48,phi));
+ camera.position.set(target.x+radius*Math.sin(phi)*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*Math.sin(phi)*Math.cos(theta));
+ camera.lookAt(target);
+}
+updateCamera();
+canvas.addEventListener('pointerdown',e=>{dragging=true;moved=false;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{
+ if(!dragging)return;
+ const dx=e.clientX-lastX,dy=e.clientY-lastY;
+ if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+ theta-=dx*.008;phi+=dy*.006;lastX=e.clientX;lastY=e.clientY;updateCamera();
+});
+canvas.addEventListener('pointerup',e=>{
+ if(!dragging)return;dragging=false;
+ if(!moved){
+  const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;
+  raycaster.setFromCamera(pointer,camera);
+  const hits=raycaster.intersectObjects(toothItems.map(t=>t.crown),false);
+  if(hits.length)selectTooth(hits[0].object.userData.tooth);
+ }
+});
+canvas.addEventListener('pointercancel',()=>dragging=false);
+canvas.addEventListener('wheel',e=>{e.preventDefault();radius=Math.max(5.8,Math.min(13,radius+e.deltaY*.008));updateCamera();},{passive:false});
+function resize(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize);resize();updateJaw(.48);
+function animate(){requestAnimationFrame(animate);renderer.render(scene,camera);}animate();
+})();
+</script>
+</body>
+</html>
